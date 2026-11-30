@@ -1,5 +1,3 @@
-using System.CodeDom.Compiler;
-using System.ComponentModel.DataAnnotations;
 using MathTrainer.Models.Mathematics;
 using MathTrainer.Models.Mathematics.Expressions;
 using MathTrainer.Models.Settings;

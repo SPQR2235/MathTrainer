@@ -1,5 +1,3 @@
-using MathTrainer.Commands;
-
 namespace MathTrainer.Models.Mathematics.Expressions;
 
 class VariableExpression(char symbol, int value) : Expression
