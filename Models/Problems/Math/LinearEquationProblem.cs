@@ -24,7 +24,7 @@ class LinearEquationProblem : Problem
     }
 
 
-    public Expression GenerateProblem()
+    private Expression GenerateProblem()
     {
         Expression leftPart;
         Expression rightPart;
