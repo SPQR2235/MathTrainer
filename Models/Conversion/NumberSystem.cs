@@ -1,10 +1,9 @@
-﻿namespace MathTrainer.Models.Conversion
+﻿namespace MathTrainer.Models.Conversion;
+
+enum NumberSystem
 {
-    enum NumberSystem
-    {
-        Decimal = 10,
-        Hexadecimal = 16,
-        Octal = 8,
-        Binary = 2
-    }
+    Decimal = 10,
+    Hexadecimal = 16,
+    Octal = 8,
+    Binary = 2
 }

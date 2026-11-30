@@ -1,213 +1,249 @@
 ﻿using MathTrainer.Commands;
 using MathTrainer.Models.Conversion;
-using MathTrainer.Models.Problem;
+using MathTrainer.Models.Mathematics;
+using MathTrainer.Models.Problems;
+using MathTrainer.Models.Problems.Math;
 using MathTrainer.Models.Scores;
 using MathTrainer.Services;
 using MathTrainer.States;
 using MathTrainer.Views;
 using MathTrainer.Views.Resources;
 
-namespace MathTrainer.Controllers
+namespace MathTrainer.Controllers;
+
+class Controller(ConsoleView view, ScoreManager scoreManager, SettingsManager settingsManager)
 {
-    class Controller(ConsoleView view, ScoreManager scoreManager, SettingsManager settingsManager)
+    private readonly ConsoleView _view = view;
+    private readonly ScoreManager _scoreManager = scoreManager;
+    private readonly SettingsManager _settingsManager = settingsManager;
+
+    public void Run()
     {
-        private readonly ConsoleView _view = view;
-        private readonly ScoreManager _scoreManager = scoreManager;
-        private readonly SettingsManager _settingsManager = settingsManager;
+        AppState appState = AppState.MainMenu;
 
-        public void Run()
+        while (appState != AppState.Exit)
+            appState = HandleState(appState);
+    }
+
+    private AppState HandleState(AppState appState)
+    {
+        return appState switch
         {
-            AppState appState = AppState.MainMenu;
+            AppState.MainMenu => ShowMainMenu(),
+            AppState.MathematicMenu => ShowMathematicsMenu(),
+            AppState.ConversionMenu => ShowConversionMenu(),
+            AppState.Settings => ShowSettings(),
+            AppState.Scores => ShowScores(),
+            _ => ShowMainMenu()
+        };
+    }
 
-            while (appState != AppState.Exit)
-                appState = HandleState(appState);
-        }
+    private AppState ShowMainMenu()
+    {
+        _view.RenderMainMenu();
 
-        private AppState HandleState(AppState appState)
+        int userInput = _view.ReceiveIntUserInput();
+
+        return userInput switch
         {
-            return appState switch
+            (int)NumberCommand.N1 => AppState.MathematicMenu,
+            (int)NumberCommand.N2 => AppState.ConversionMenu,
+            (int)NumberCommand.N3 => AppState.Settings,
+            (int)NumberCommand.N4 => AppState.Scores,
+            (int)NumberCommand.N0 => AppState.Exit,
+            _ => AppState.MainMenu
+        };
+    }
+
+    private AppState ShowMathematicsMenu()
+    {
+        _view.RenderMathematicsMenu();
+
+        string userInput = _view.ReceiveUserInput();
+
+        MathematicMode mode;
+
+        if (SymbolCommand.IsR(userInput))
+            mode = GetRandomMathematicMode();
+
+        else if (_view.ReceiveIntUserInput(userInput) == (int)NumberCommand.N0)
+            return AppState.MainMenu;
+
+        else if (Enum.TryParse(userInput, out MathematicMode selectedMode)
+                 && Enum.IsDefined(selectedMode))
+            mode = selectedMode;
+
+        else return AppState.ConversionMenu;
+
+        return ShowProblem(GenerateMathematicProblem(mode));
+    }
+
+    private AppState ShowConversionMenu()
+    {
+        _view.RenderConversionMenu();
+
+        string userInput = _view.ReceiveUserInput();
+
+        ConversionMode mode;
+
+        if (SymbolCommand.IsR(userInput))
+            mode = GetRandomConversionMode();
+
+        else if (_view.ReceiveIntUserInput(userInput) == (int)NumberCommand.N0)
+            return AppState.MainMenu;
+
+        else if (Enum.TryParse(userInput, out ConversionMode selectedMode)
+                 && Enum.IsDefined(selectedMode))
+            mode = selectedMode;
+
+        else return AppState.MathematicMenu;
+
+        return ShowProblem(GenerateConversionProblem(mode));
+    }
+
+    private AppState ShowProblem(Problem problem)
+    {
+        bool isMath = problem.Type == ProblemType.Arithmetic
+            || problem.Type == ProblemType.LinearEquation;
+
+        
+        int attempts = 1;
+
+        Action<ScoreType> changeScore = isMath?
+            type => _scoreManager.ChangeMathScore(type):
+            type => _scoreManager.ChangeConversionScore(type);
+
+        while (true)
+        {
+
+            _view.RenderProblem(problem);
+
+            string userInput = _view.ReceiveUserInput();
+
+            if (SymbolCommand.IsN(userInput))
+                return AppState.MainMenu;
+
+            if (userInput != problem.Result)
             {
-                AppState.MainMenu => ShowMainMenu(),
-                AppState.GenerateMathProblem => GenerateProblem(ProblemType.Mathematics),
-                AppState.GenerateConversionProblem => GenerateProblem(ProblemType.Conversion),
-                AppState.Settings => ShowSettings(),
-                AppState.Scores => ShowScores(),
-                _ => ShowMainMenu()
-            };
-        }
-
-        private AppState ShowMainMenu()
-        {
-            _view.RenderMainMenu();
-
-            int userInput = _view.ReceiveIntUserInput();
-
-            return userInput switch
-            {
-                (int)NumberCommand.N1 => AppState.GenerateMathProblem,
-                (int)NumberCommand.N2 => AppState.GenerateConversionProblem,
-                (int)NumberCommand.N3 => AppState.Settings,
-                (int)NumberCommand.N4 => AppState.Scores,
-                (int)NumberCommand.N0 => AppState.Exit,
-                _ => AppState.MainMenu
-            };
-        }
-
-        private AppState GenerateProblem(ProblemType problemType)
-        {
-            bool math = problemType == ProblemType.Mathematics;
-
-            Problem problem;
-
-            ConversionMode mode;
-
-            Action<ScoreType> changeScore = math
-                ? type => _scoreManager.ChangeMathScore(type)
-                : type => _scoreManager.ChangeConversionScore(type);
-
-            string command;
-            int attempts = 1;
-
-            if (!math)
-            {
-                while (true)
-                {
-                    _view.RenderSelectModeMenu();
-
-                    command = _view.ReceiveUserInput();
-
-                    if (SymbolCommand.IsR(command))
-                        mode = GetRandomConversionMode();
-
-                    else if (_view.ReceiveIntUserInput(command) == (int)NumberCommand.N0)
-                        return AppState.MainMenu;
-
-                    else if (Enum.TryParse(command, out ConversionMode selectedMode)
-                             && Enum.IsDefined(selectedMode))
-                        mode = selectedMode;
-
-                    else continue;
-
-                    problem = CreateProblem(mode);
-                    break;
-                }
+                attempts++;
+                changeScore(ScoreType.TotalAnswers);
+                continue;
             }
-            else
-                problem = CreateProblem();
+
+            changeScore(ScoreType.TotalAnswers);
+            changeScore(ScoreType.CorrectAnswers);
+
+            _view.RenderProblemMenu(attempts);
 
             while (true)
             {
+                int userInputInt = _view.ReceiveIntUserInput();
 
-                _view.RenderProblem(problem);
-
-                command = _view.ReceiveUserInput();
-
-                if (SymbolCommand.IsN(command))
+                switch (userInputInt)
                 {
-                    return AppState.MainMenu;
-                }
-
-                if (command != problem.Result)
-                {
-                    attempts++;
-                    changeScore(ScoreType.TotalAnswers);
-                    continue;
-                }
-
-                changeScore(ScoreType.TotalAnswers);
-                changeScore(ScoreType.CorrectAnswers);
-
-                _view.RenderProblemMenu(attempts);
-
-                while (true)
-                {
-                    int userInputInt = _view.ReceiveIntUserInput();
-
-                    switch (userInputInt)
-                    {
-                        case (int)NumberCommand.N1:
-                            return math ? AppState.GenerateMathProblem : AppState.GenerateConversionProblem;
-                        case (int)NumberCommand.N0:
-                            return AppState.MainMenu;
-                        default:
-                            continue;
-                    }
+                    case (int)NumberCommand.N1:
+                        return isMath? AppState.MathematicMenu : AppState.ConversionMenu;
+                    case (int)NumberCommand.N0:
+                        return AppState.MainMenu;
+                    default:
+                        continue;
                 }
             }
         }
-
-
-        private AppState ShowSettings()
-        {
-            _view.RenderSettings(_settingsManager.Current);
-
-            string command = _view.ReceiveUserInput();
-
-            if (SymbolCommand.IsR(command))
-                return ResetSettings();
-
-            switch (_view.ReceiveIntUserInput(command))
-            {
-                case (int)NumberCommand.N1:
-                    _view.Print(SettingsText.NewValuePrompt, newLine: false);
-                    ChangeMaxDigits();
-                    return AppState.Settings;
-                case (int)NumberCommand.N2:
-                    _view.Print(SettingsText.NewValuePrompt, newLine: false);
-                    ChangeMaxOperations();
-                    return AppState.Settings;
-                case (int)NumberCommand.N3:
-                    _settingsManager.ToggleFixedDigits();
-                    return AppState.Settings;
-                case (int)NumberCommand.N4:
-                    _settingsManager.ToggleFixedOperations();
-                    return AppState.Settings;
-                case (int)NumberCommand.N0:
-                    return AppState.MainMenu;
-                default:
-                    return AppState.Settings;
-            }
-        }
-
-        private AppState ShowScores()
-        {
-            _view.RenderScores(_scoreManager.Current.MathematicScore, _scoreManager.Current.ConversionScore);
-
-            string command = _view.ReceiveUserInput();
-
-            if (SymbolCommand.IsR(command))
-                return DeleteScores();
-
-            else if (_view.ReceiveIntUserInput(command) == (int)NumberCommand.N0)
-                return AppState.MainMenu;
-
-            else return AppState.Scores;
-        }
-
-        private AppState Reset(Action reset, AppState appState)
-        {
-            _view.Print(CommonText.ReceiveConfirmationPrompt, newLine: false);
-
-            if (SymbolCommand.IsY(_view.ReceiveUserInput()))
-                reset();
-
-            return appState;
-        }
-
-        private static ConversionMode GetRandomConversionMode()
-        {
-            ConversionMode[] modes = Enum.GetValues<ConversionMode>();
-
-            return modes[Random.Shared.Next(modes.Length)];
-        }
-
-        private void ChangeMaxDigits() => _settingsManager.SetMaxDigits(_view.ReceiveIntUserInput());
-        private void ChangeMaxOperations() => _settingsManager.SetMaxOperations(_view.ReceiveIntUserInput());
-
-        private AppState DeleteScores() => Reset(_scoreManager.ResetScore, AppState.Scores);
-        private AppState ResetSettings() => Reset(_settingsManager.ResetSettings, AppState.Settings);
-
-        private MathProblem CreateProblem() => new(_settingsManager.Current);
-        private ConversionProblem CreateProblem(ConversionMode mode) => new(_settingsManager.Current, mode);
     }
+
+    private Problem GenerateMathematicProblem(MathematicMode mode)
+    {
+        return mode switch
+        {
+            MathematicMode.Arithmetic => new ArithmeticProblem(_settingsManager.Current),
+            MathematicMode.Linear_Equation => new LinearEquationProblem(_settingsManager.Current),
+            _ => throw new ArgumentOutOfRangeException(nameof(mode))
+        };
+    }
+
+    private ConversionProblem GenerateConversionProblem(ConversionMode mode)
+    {
+        return new ConversionProblem(_settingsManager.Current, mode);
+    }
+
+    private AppState ShowSettings()
+    {
+        _view.RenderSettings(_settingsManager.Current);
+
+        string command = _view.ReceiveUserInput();
+
+        if (SymbolCommand.IsR(command))
+            return ResetSettings();
+
+        switch (_view.ReceiveIntUserInput(command))
+        {
+            case (int)NumberCommand.N1:
+                _view.Print(SettingsText.NewValuePrompt, newLine: false);
+                ChangeMaxDigits();
+                return AppState.Settings;
+            case (int)NumberCommand.N2:
+                _view.Print(SettingsText.NewValuePrompt, newLine: false);
+                ChangeMaxOperations();
+                return AppState.Settings;
+            case (int)NumberCommand.N3:
+                _settingsManager.ToggleFixedDigits();
+                return AppState.Settings;
+            case (int)NumberCommand.N4:
+                _settingsManager.ToggleFixedOperations();
+                return AppState.Settings;
+            case (int)NumberCommand.N0:
+                return AppState.MainMenu;
+            default:
+                return AppState.Settings;
+        }
+    }
+
+    private AppState ShowScores()
+    {
+        _view.RenderScores(_scoreManager.Current.MathematicScore, _scoreManager.Current.ConversionScore);
+
+        string command = _view.ReceiveUserInput();
+
+        if (SymbolCommand.IsR(command))
+            return DeleteScores();
+
+        else if (_view.ReceiveIntUserInput(command) == (int)NumberCommand.N0)
+            return AppState.MainMenu;
+
+        else return AppState.Scores;
+    }
+
+    private AppState Reset(Action reset, AppState appState)
+    {
+        _view.Print(CommonText.ReceiveConfirmationPrompt, newLine: false);
+
+        if (SymbolCommand.IsY(_view.ReceiveUserInput()))
+            reset();
+
+        return appState;
+    }
+
+    private static ConversionMode GetRandomConversionMode()
+    {
+        ConversionMode[] modes = Enum.GetValues<ConversionMode>();
+
+        return modes[Random.Shared.Next(modes.Length)];
+    }
+
+    private static MathematicMode GetRandomMathematicMode()
+    {
+        MathematicMode[] modes = Enum.GetValues<MathematicMode>();
+
+        return modes[Random.Shared.Next(modes.Length)];
+    }
+
+    private void ChangeMaxDigits() => _settingsManager.SetMaxDigits(_view.ReceiveIntUserInput());
+    private void ChangeMaxOperations() => _settingsManager.SetMaxOperations(_view.ReceiveIntUserInput());
+
+    private AppState DeleteScores() => Reset(_scoreManager.ResetScore, AppState.Scores);
+    private AppState ResetSettings() => Reset(_settingsManager.ResetSettings, AppState.Settings);
+
+    private ArithmeticProblem CreateProblem() => new(_settingsManager.Current);
+    private ConversionProblem CreateProblem(ConversionMode mode) => new(_settingsManager.Current, mode);
 }

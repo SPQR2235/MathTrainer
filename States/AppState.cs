@@ -3,8 +3,8 @@
     enum AppState
     {
         MainMenu = 1,
-        GenerateMathProblem,
-        GenerateConversionProblem,
+        MathematicMenu,
+        ConversionMenu,
         Settings,
         Scores,
         Exit = 0

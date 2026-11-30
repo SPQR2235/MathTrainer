@@ -1,40 +1,32 @@
 ﻿using System.Text;
 using ConversionMode = MathTrainer.Models.Conversion.ConversionMode;
 
-namespace MathTrainer.Views.Resources
+namespace MathTrainer.Views.Resources;
+
+class ConversionText
 {
-    class ConversionText
+    public static string MenuPrompt
     {
-        public static string GetModeName(ConversionMode mode) =>
-            mode.ToString()
-                .Replace("To", " to ");
-
-        private const string SelectModeHeadlinePrompt = "Select Mode:";
-
-        public static string SelectModeMenuPrompt
+        get
         {
-            get
+            StringBuilder builder = new();
+
+            builder.AppendLine();
+            builder.AppendLine(CommonText.SelectModePrompt);
+            builder.AppendLine();
+
+            foreach (ConversionMode mode in Enum.GetValues<ConversionMode>())
             {
-                StringBuilder builder = new();
-
-                builder.AppendLine();
-                builder.AppendLine(SelectModeHeadlinePrompt);
-                builder.AppendLine();
-
-                foreach (ConversionMode mode in Enum.GetValues<ConversionMode>())
-                {
-                    builder.AppendLine($"{(int)mode} - {GetModeName(mode)}");
-                }
-
-
-                builder.AppendLine();
-                builder.AppendLine("r - Random mode");
-                builder.AppendLine(CommonText.ExitToMainMenuPrompt);
-                builder.AppendLine();
-                builder.Append(CommonText.UserChoicePrompt);
-
-                return builder.ToString();
+                builder.AppendLine($"{(int)mode} - {mode.ToString().Replace("To", " to ")}");
             }
+
+            builder.AppendLine();
+            builder.AppendLine("r - Random mode");
+            builder.AppendLine(CommonText.ExitToMainMenuPrompt);
+            builder.AppendLine();
+            builder.Append(CommonText.UserChoicePrompt);
+
+            return builder.ToString();
         }
     }
 }

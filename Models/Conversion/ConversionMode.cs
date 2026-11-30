@@ -1,23 +1,22 @@
-﻿namespace MathTrainer.Models.Conversion
+﻿namespace MathTrainer.Models.Conversion;
+
+enum ConversionMode
 {
-    enum ConversionMode
-    {
-        DecimalToHexadecimal = 1,
-        HexadecimalToDecimal,
-        
-        DecimalToOctal,
-        OctalToDecimal,
+    DecimalToHexadecimal = 1,
+    HexadecimalToDecimal,
 
-        HexadecimalToOctal,
-        OctalToHexadecimal,
+    DecimalToOctal,
+    OctalToDecimal,
 
-        BinaryToDecimal,
-        DecimalToBinary,
+    HexadecimalToOctal,
+    OctalToHexadecimal,
 
-        BinaryToHexadecimal,
-        HexadecimalToBinary,
+    BinaryToDecimal,
+    DecimalToBinary,
 
-        BinaryToOctal,
-        OctalToBinary
-    }
+    BinaryToHexadecimal,
+    HexadecimalToBinary,
+
+    BinaryToOctal,
+    OctalToBinary
 }

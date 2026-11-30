@@ -1,10 +1,9 @@
-﻿namespace MathTrainer.Models.Mathematics
+﻿namespace MathTrainer.Models.Mathematics;
+
+enum Operation
 {
-    enum Operation
-    {
-        Add = 1,
-        Subtract,
-        Multiply,
-        Divide
-    }
+    Add = 1,
+    Subtract,
+    Multiply,
+    Divide
 }

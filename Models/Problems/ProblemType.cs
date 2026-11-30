@@ -1,8 +1,8 @@
-﻿namespace MathTrainer.Models.Problem
+﻿namespace MathTrainer.Models.Problems;
+
+public enum ProblemType
 {
-    public enum ProblemType
-    {
-        Mathematics,
-        Conversion
-    }
+    Arithmetic,
+    LinearEquation,
+    Conversion
 }

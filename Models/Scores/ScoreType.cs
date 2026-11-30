@@ -1,10 +1,9 @@
-﻿namespace MathTrainer.Models.Scores
+﻿namespace MathTrainer.Models.Scores;
+
+public enum ScoreType
 {
-    public enum ScoreType
-    {
-        CorrectAnswers,
-        TotalAnswers,
-        IncorrectAnswers,
-        Accuracy
-    }
+    CorrectAnswers,
+    TotalAnswers,
+    IncorrectAnswers,
+    Accuracy
 }
