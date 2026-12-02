@@ -1,13 +1,15 @@
 namespace MathTrainer.Models.Mathematics.Expressions;
 
-class EquationExpression(Expression left, Expression right) : Expression
+class EquationExpression(Expression left, Expression right, int result) : Expression
 {
     private readonly Expression _left = left;
     private readonly Expression _right = right;
+    private readonly int _result = result;
 
     public Expression Left => _left;
     
     public Expression Right => _right;
+    public override int Result => _result;
 
     public override int Calculate()
     {

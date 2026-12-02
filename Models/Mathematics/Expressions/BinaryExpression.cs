@@ -11,6 +11,8 @@ class BinaryExpression(Expression left, Expression right, Operation operation) :
     public Expression Right => _right;
     public Operation Operation => _operation;
 
+    public override int Result => Calculate();
+
     public override int Calculate()
     {
         if (!TryCalculate(out int result))

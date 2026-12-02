@@ -3,6 +3,7 @@ using MathTrainer.Models.Conversion;
 using MathTrainer.Models.Mathematics;
 using MathTrainer.Models.Problems;
 using MathTrainer.Models.Problems.Math;
+using MathTrainer.Models.Problems.Math.LinearEquation;
 using MathTrainer.Models.Scores;
 using MathTrainer.Services;
 using MathTrainer.States;

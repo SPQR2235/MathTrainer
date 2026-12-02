@@ -1,8 +1,11 @@
-﻿namespace MathTrainer.Models.Mathematics.Expressions;
+﻿using System.Runtime.CompilerServices;
+
+namespace MathTrainer.Models.Mathematics.Expressions;
 
 class NumberExpression(int value) : Expression
 {
     private readonly int _value = value;
+    public override int Result => Calculate();
 
     public override int Calculate()
     {

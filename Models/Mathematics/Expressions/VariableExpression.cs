@@ -4,6 +4,7 @@ class VariableExpression(char symbol, int value) : Expression
 {
     private readonly char _symbol = symbol;
     private readonly int _value = value;
+    public override int Result => Calculate();
 
     public char Symbol => _symbol;
     public int Value => _value;
