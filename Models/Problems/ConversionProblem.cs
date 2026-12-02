@@ -10,12 +10,10 @@ class ConversionProblem : Problem
 
     private readonly int _sourceValue;
 
-
-
-    public override string Headline => $"Your {_mode.ToString().Replace("To", " to ")} problem:";
     public override string Value { get; protected set; }
     public override string Result { get; protected set; }
     public override ProblemType Type { get; protected set; }  = ProblemType.Conversion;
+    public ConversionMode Mode => _mode;
 
     public ConversionProblem(Setting settings, ConversionMode mode)
     {
@@ -23,7 +21,7 @@ class ConversionProblem : Problem
         _mode = mode;
 
         _sourceValue = GenerateProblem();
-        Value = Convert(_sourceValue, GetSourceSystem()) + " = ";
+        Value = Convert(_sourceValue, GetSourceSystem());
         Result = Convert(_sourceValue, GetTargetSystem());
     }
 

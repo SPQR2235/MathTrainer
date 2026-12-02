@@ -5,6 +5,8 @@ namespace MathTrainer.Views.Resources;
 
 class ConversionText
 {
+
+    public static string Headline(ConversionMode mode) => $"Your {mode.ToString().Replace("To", " to ")} problem:";
     public static string MenuPrompt
     {
         get

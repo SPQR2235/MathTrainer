@@ -5,6 +5,8 @@ namespace MathTrainer.Views.Resources;
 
 class MathematicText
 {
+
+    public static string ProblemHeadlinePrompt => "Your Problem: ";
     public static string MenuPrompt
     {
         get

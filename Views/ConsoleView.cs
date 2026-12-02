@@ -132,12 +132,17 @@ class ConsoleView
     public void RenderProblem(Problem problem, ConsoleColor textColor = ConsoleColor.White)
     {
         RenderHeader(CommonText.ProgramHeadlinePrompt);
+
+        string headline = problem is ConversionProblem conversionProblem
+            ? ConversionText.Headline(conversionProblem.Mode)
+            : MathematicText.ProblemHeadlinePrompt;
+
         Print($"""
                 {ProgramText.SymbolExitToMainMenuPrompt}
 
-                {problem.Headline}
+                {headline}
 
-                {problem.Value}
+                {problem.Value} = 
                 """, textColor, newLine: false);
     }
 

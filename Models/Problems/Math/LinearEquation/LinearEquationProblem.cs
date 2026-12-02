@@ -1,4 +1,3 @@
-using MathTrainer.Models.Mathematics;
 using MathTrainer.Models.Mathematics.Expressions;
 using MathTrainer.Models.Settings;
 
@@ -9,17 +8,24 @@ class LinearEquationProblem : Problem
     protected override Setting Setting { get; set; }
     private readonly Expression _expression;
 
-    public override string Headline => "Your Problem: ";
     public override string Value { get; protected set; }
     public override string Result { get; protected set; }
-    public override ProblemType Type { get; protected set; }  = ProblemType.LinearEquation;
+    public override ProblemType Type { get; protected set; } = ProblemType.LinearEquation;
 
     public LinearEquationProblem(Setting settings)
     {
         Setting = settings;
 
-        _expression = Generator.VariableOnBothSides(max: 100_000_000, add: false);
+        bool simple = RandomBool();
+        bool add = RandomBool();
+
+        _expression = simple
+            ? Generator.Simple(add: add)
+            : Generator.VariableOnBothSides(add: add);
+
         Value = _expression.ToString();
         Result = _expression.Result.ToString();
     }
+
+    private static bool RandomBool() => Random.Shared.Next(0, 2) == 0;
 }
