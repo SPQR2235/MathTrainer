@@ -17,13 +17,17 @@ class LinearEquationProblem : Problem
         Setting = settings;
 
         bool simple = RandomBool();
+        bool negative = RandomBool();
 
         _expression = simple
-            ? Generator.Simple(add: RandomBool())
+            ? Generator.Simple(
+                add: RandomBool(), 
+                negative: negative)
+                
             : Generator.VariableOnBothSides(
                 leftAdd: RandomBool(),
                 rightAdd: RandomBool(),
-                negative: RandomBool()
+                negative: negative
                 );
 
         Value = _expression.ToString();

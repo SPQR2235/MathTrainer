@@ -4,36 +4,73 @@ namespace MathTrainer.Models.Problems.Math.LinearEquation;
 
 public static class Generator
 {
-    public static Expression Simple(int max = 100, bool add = true)
+    public static Expression Simple(
+        int max = 100, 
+        bool add = true,
+        bool negative = false)
     {
         //EXAMPLE 
         //if add
         //  nx + a = b,
         //else 
         //  nx - a = b
-        int maxN = max * 5 / 3;
+        int maxN = max * 2;
+
         int variable = Random.Shared.Next(1, max + 1);
-        int n = Random.Shared.Next(1, (maxN / variable) + 1);
-        int b = Random.Shared.Next(
-            add ? variable * n
-                : 1,
-            add ? maxN + 1
-                : variable * n);
-        int a = add ? b - (variable * n) :
-            variable * n - b;
+        int result = negative ? -variable : variable;
+
+        int maxCoefficient = (maxN - 1) / variable;
+
+        if (maxCoefficient < 1)
+            return Simple(max, add, negative);
+
+        int n = Random.Shared.Next(1, maxCoefficient + 1);
+        int target = n * variable;
+
+        int a, b;
+
+        if (!negative)
+        {
+            if (add)
+            {
+                b = Random.Shared.Next(target, maxN + 1);
+                a = b - target;
+            }
+            else
+            {
+                if (target < 2)
+                    return Simple(max, add, negative);
+
+                b = Random.Shared.Next(1, target);
+                a = target - b;
+            }
+        }
+        else
+        {
+            if (add)
+            {
+                b = Random.Shared.Next(0, maxN - target + 1);
+                a = target + b;
+            }
+            else
+            {
+                a = Random.Shared.Next(1, maxN - target + 1);
+                b = -(target + a);
+            }
+        }
 
         return new EquationExpression(
             new BinaryExpression(
                 new BinaryExpression(
                     new NumberExpression(n),
-                    new VariableExpression('x', variable),
+                    new VariableExpression('x', result),
                     Mathematics.Operation.Multiply
                 ),
                 new NumberExpression(a),
                 add ? Mathematics.Operation.Add : Mathematics.Operation.Subtract
             ),
             new NumberExpression(b),
-            variable
+            result
         );
     }
 
