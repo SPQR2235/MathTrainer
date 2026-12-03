@@ -1,4 +1,5 @@
 ﻿using MathTrainer.Models.Mathematics;
+using MathTrainer.Models.Problems.Math.LinearEquation;
 
 namespace MathTrainer.Models.Mathematics.Expressions;
 
@@ -85,17 +86,25 @@ class BinaryExpression(Expression left, Expression right, Operation operation) :
 
         return _operation switch
         {
-            Operation.Add =>
+            Operation.Add when _right is NumberExpression && _right.Calculate() < 0 =>
+                $"{left} - {Math.Abs(_right.Calculate())}",
+
+            Operation.Subtract when _right is NumberExpression && _right.Calculate() < 0 =>
+                $"{left} + {Math.Abs(_right.Calculate())}",
+
+            Operation.Multiply when _right is VariableExpression =>
+                Math.Abs(_left.Calculate()) > 1 ?
+                    $"{left}{right}"
+                    : right,
+
+            Operation.Add => 
                 $"{left} + {right}",
 
             Operation.Subtract =>
                 $"{left} - {right}",
 
-            Operation.Multiply => _right is VariableExpression ?
-                Math.Abs(_left.Calculate()) > 1 ?
-                    $"{left}{right}"
-                    : right
-                : $"{left} * {right}",
+            Operation.Multiply => 
+                $"{left} * {right}",
 
             Operation.Divide =>
                 $"{left} / {right}",

@@ -14,7 +14,9 @@ class NumberExpression(int value) : Expression
 
     public override string ToString()
     {
-        return _value.ToString();
+        return _value < 0 
+            ? $"({_value})"
+            : _value.ToString();
     }
 
     public override string DebugView()
