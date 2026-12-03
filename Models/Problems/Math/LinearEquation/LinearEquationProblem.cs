@@ -17,11 +17,14 @@ class LinearEquationProblem : Problem
         Setting = settings;
 
         bool simple = RandomBool();
-        bool add = RandomBool();
 
         _expression = simple
-            ? Generator.Simple(add: add)
-            : Generator.VariableOnBothSides(add: add);
+            ? Generator.Simple(add: RandomBool())
+            : Generator.VariableOnBothSides(
+                leftAdd: RandomBool(),
+                rightAdd: RandomBool(),
+                negative: RandomBool()
+                );
 
         Value = _expression.ToString();
         Result = _expression.Result.ToString();
