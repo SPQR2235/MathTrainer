@@ -43,9 +43,14 @@ class Controller(ConsoleView view, ScoreManager scoreManager, SettingsManager se
     {
         _view.RenderMainMenu();
 
-        int userInput = _view.ReceiveIntUserInput();
+        string userInput = _view.ReceiveUserInput();
 
-        return userInput switch
+        if (SymbolCommand.IsN(userInput))
+            return AppState.Exit;
+
+        int userInputInt = _view.ReceiveIntUserInput(userInput);
+
+        return userInputInt switch
         {
             (int)NumberCommand.N1 => AppState.MathematicMenu,
             (int)NumberCommand.N2 => AppState.ConversionMenu,
@@ -67,7 +72,7 @@ class Controller(ConsoleView view, ScoreManager scoreManager, SettingsManager se
         if (SymbolCommand.IsR(userInput))
             mode = GetRandomMathematicMode();
 
-        else if (_view.ReceiveIntUserInput(userInput) == (int)NumberCommand.N0)
+        else if (_view.ReceiveIntUserInput(userInput) == (int)NumberCommand.N0 || SymbolCommand.IsN(userInput))
             return AppState.MainMenu;
 
         else if (Enum.TryParse(userInput, out MathematicMode selectedMode)
@@ -84,13 +89,14 @@ class Controller(ConsoleView view, ScoreManager scoreManager, SettingsManager se
         _view.RenderConversionMenu();
 
         string userInput = _view.ReceiveUserInput();
+        int userInputInt = _view.ReceiveIntUserInput(userInput);
 
         ConversionMode mode;
 
         if (SymbolCommand.IsR(userInput))
             mode = GetRandomConversionMode();
 
-        else if (_view.ReceiveIntUserInput(userInput) == (int)NumberCommand.N0)
+        else if (userInputInt == (int)NumberCommand.N0 || SymbolCommand.IsN(userInput))
             return AppState.MainMenu;
 
         else if (Enum.TryParse(userInput, out ConversionMode selectedMode)
@@ -107,11 +113,11 @@ class Controller(ConsoleView view, ScoreManager scoreManager, SettingsManager se
         bool isMath = problem.Type == ProblemType.Arithmetic
             || problem.Type == ProblemType.LinearEquation;
 
-        
+
         int attempts = 1;
 
-        Action<ScoreType> changeScore = isMath?
-            type => _scoreManager.ChangeMathScore(type):
+        Action<ScoreType> changeScore = isMath ?
+            type => _scoreManager.ChangeMathScore(type) :
             type => _scoreManager.ChangeConversionScore(type);
 
         while (true)
@@ -143,7 +149,7 @@ class Controller(ConsoleView view, ScoreManager scoreManager, SettingsManager se
                 switch (userInputInt)
                 {
                     case (int)NumberCommand.N1:
-                        return isMath? AppState.MathematicMenu : AppState.ConversionMenu;
+                        return isMath ? AppState.MathematicMenu : AppState.ConversionMenu;
                     case (int)NumberCommand.N0:
                         return AppState.MainMenu;
                     default:
@@ -172,12 +178,14 @@ class Controller(ConsoleView view, ScoreManager scoreManager, SettingsManager se
     {
         _view.RenderSettings(_settingsManager.Current);
 
-        string command = _view.ReceiveUserInput();
+        string userInput = _view.ReceiveUserInput();
 
-        if (SymbolCommand.IsR(command))
+        if (SymbolCommand.IsR(userInput))
             return ResetSettings();
+        else if (SymbolCommand.IsN(userInput))
+            return AppState.MainMenu;
 
-        switch (_view.ReceiveIntUserInput(command))
+        switch (_view.ReceiveIntUserInput(userInput))
         {
             case (int)NumberCommand.N1:
                 _view.Print(SettingsText.NewValuePrompt, newLine: false);
@@ -204,12 +212,12 @@ class Controller(ConsoleView view, ScoreManager scoreManager, SettingsManager se
     {
         _view.RenderScores(_scoreManager.Current.MathematicScore, _scoreManager.Current.ConversionScore);
 
-        string command = _view.ReceiveUserInput();
+        string userInput = _view.ReceiveUserInput();
 
-        if (SymbolCommand.IsR(command))
+        if (SymbolCommand.IsR(userInput))
             return DeleteScores();
 
-        else if (_view.ReceiveIntUserInput(command) == (int)NumberCommand.N0)
+        else if (_view.ReceiveIntUserInput(userInput) == (int)NumberCommand.N0 || SymbolCommand.IsN(userInput))
             return AppState.MainMenu;
 
         else return AppState.Scores;
