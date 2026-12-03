@@ -122,19 +122,6 @@ public static class Generator
             }
         }
 
-        Console.WriteLine($"""
-        maxN: {maxN}
-        variable: {variable},
-        result: {result}
-        maxCoefficient: {maxCoefficient},
-        n: {n},
-        b: {b},
-        nGreater: {nGreater},
-        a: {a},
-        c: {c}
-
-        """);
-
         Expression leftPart =
             new BinaryExpression(
                 new BinaryExpression(
