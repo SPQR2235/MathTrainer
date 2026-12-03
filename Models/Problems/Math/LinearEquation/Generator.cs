@@ -163,7 +163,7 @@ public static class Generator
             new BinaryExpression(
                 new BinaryExpression(
                     new NumberExpression(n),
-                    new VariableExpression('x', variable),
+                    new VariableExpression('x', result),
                     Mathematics.Operation.Multiply
                 ),
                 new NumberExpression(a),
@@ -174,7 +174,7 @@ public static class Generator
             new BinaryExpression(
                 new BinaryExpression(
                     new NumberExpression(b),
-                    new VariableExpression('x', variable),
+                    new VariableExpression('x', result),
                     Mathematics.Operation.Multiply
                 ),
                 new NumberExpression(c),
