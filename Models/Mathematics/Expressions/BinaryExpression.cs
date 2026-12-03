@@ -69,7 +69,7 @@ class BinaryExpression(Expression left, Expression right, Operation operation) :
         try
         {
             value = expression.Calculate();
-            return value >= 0;
+            return true;
         }
         catch
         {
@@ -91,8 +91,11 @@ class BinaryExpression(Expression left, Expression right, Operation operation) :
             Operation.Subtract =>
                 $"{left} - {right}",
 
-            Operation.Multiply =>
-                $"{left} * {right}",
+            Operation.Multiply => _right is VariableExpression ?
+                _left.Calculate() > 1 ?
+                    $"{left}{right}"
+                    : right
+                : $"{left} * {right}",
 
             Operation.Divide =>
                 $"{left} / {right}",
