@@ -92,7 +92,7 @@ class BinaryExpression(Expression left, Expression right, Operation operation) :
                 $"{left} - {right}",
 
             Operation.Multiply => _right is VariableExpression ?
-                _left.Calculate() > 1 ?
+                Math.Abs(_left.Calculate()) > 1 ?
                     $"{left}{right}"
                     : right
                 : $"{left} * {right}",
