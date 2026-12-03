@@ -1,4 +1,5 @@
 ﻿using MathTrainer.Models.Problems;
+using MathTrainer.Models.Problems.Math.LinearEquation;
 using MathTrainer.Models.Scores;
 using MathTrainer.Models.Settings;
 using MathTrainer.Views.Resources;
@@ -137,12 +138,17 @@ class ConsoleView
             ? ConversionText.Headline(conversionProblem.Mode)
             : MathematicText.ProblemHeadlinePrompt;
 
+        string value = problem is LinearEquationProblem 
+            ? $"{problem.Value}\n = "
+            : $"{problem.Value} = ";
+            
+
         Print($"""
                 {ProgramText.SymbolExitToMainMenuPrompt}
 
                 {headline}
 
-                {problem.Value} = 
+                {value}
                 """, textColor, newLine: false);
     }
 
