@@ -144,7 +144,12 @@ class Controller(ConsoleView view, ScoreManager scoreManager, SettingsManager se
 
             while (true)
             {
-                int userInputInt = _view.ReceiveIntUserInput();
+                userInput = _view.ReceiveUserInput();
+
+                if (SymbolCommand.IsN(userInput))
+                    return AppState.MainMenu;
+                    
+                int userInputInt = _view.ReceiveIntUserInput(userInput);
 
                 switch (userInputInt)
                 {
