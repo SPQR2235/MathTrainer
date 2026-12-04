@@ -15,62 +15,39 @@ public static class Generator
         //else 
         //  nx - a = b
         int maxN = max * 2;
+        int x = Random.Shared.Next(1, max + 1);
 
-        int variable = Random.Shared.Next(1, max + 1);
-        int result = negative ? -variable : variable;
+        if (negative) x = -x;
 
-        int maxCoefficient = (maxN - 1) / variable;
+        int n = Random.Shared.Next(1, (maxN / System.Math.Abs(x)) + 1);
+        int target = n * x;
 
-        if (maxCoefficient < 1)
-            return Simple(max, add, negative);
-
-        int n = Random.Shared.Next(1, maxCoefficient + 1);
-        int target = n * variable;
-
-        int a, b;
-
-        if (!negative)
-        {
-            if (add)
-            {
-                b = Random.Shared.Next(target, maxN + 1);
-                a = b - target;
-            }
-            else
-            {
-                if (target < 2)
-                    return Simple(max, add, negative);
-
-                b = Random.Shared.Next(1, target);
-                a = target - b;
-            }
-        }
-        else
-        {
-            if (add)
-            {
-                b = Random.Shared.Next(0, maxN - target + 1);
-                a = target + b;
-            }
-            else
-            {
-                a = Random.Shared.Next(1, maxN - target + 1);
-                b = -(target + a);
-            }
-        }
+        int b = negative
+            ? add 
+                ? -Random.Shared.Next(1, System.Math.Abs(target))
+                : -Random.Shared.Next(System.Math.Abs(target), maxN)
+            : Random.Shared.Next(target, maxN + 1);
+        
+        int a = negative
+            ? add
+                ? System.Math.Abs(target) + b
+                : target + System.Math.Abs(b)
+            : add
+                ? b - target
+                : target - b;
 
         return new EquationExpression(
             new BinaryExpression(
                 new BinaryExpression(
                     new NumberExpression(n),
-                    new VariableExpression('x', result),
+                    new VariableExpression('x', x),
                     Mathematics.Operation.Multiply
                 ),
                 new NumberExpression(a),
                 add ? Mathematics.Operation.Add : Mathematics.Operation.Subtract
             ),
             new NumberExpression(b),
-            result
+            x
         );
     }
 
@@ -93,11 +70,10 @@ public static class Generator
         int variable = Random.Shared.Next(1, max + 1);
         int result = negative ? -variable : variable;
 
-        int maxCoefficient = maxN / variable;
+        int maxCoefficient = (maxN - 1) / variable;
 
-        if (maxCoefficient < 2)
-            if (Random.Shared.Next(2) == 0)
-                return VariableOnBothSides(max, leftAdd, rightAdd, negative);
+        if (maxCoefficient < 1)
+            return VariableOnBothSides(max, leftAdd, rightAdd, negative);
 
         int n = Random.Shared.Next(1, maxCoefficient + 1);
         int b = Random.Shared.Next(1, maxCoefficient);
