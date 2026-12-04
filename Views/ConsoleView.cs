@@ -138,10 +138,8 @@ class ConsoleView
             ? ConversionText.Headline(conversionProblem.Mode)
             : MathematicText.ProblemHeadlinePrompt;
 
-        string value = problem is LinearEquationProblem 
-            ? $"{problem.Value}\n = "
-            : $"{problem.Value} = ";
-            
+        string value = $"{problem.Value}{(problem is LinearEquationProblem ? "\nx = " : " = ")}";
+
 
         Print($"""
                 {ProgramText.SymbolExitToMainMenuPrompt}
