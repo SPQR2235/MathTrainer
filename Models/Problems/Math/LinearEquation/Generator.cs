@@ -5,7 +5,7 @@ namespace MathTrainer.Models.Problems.Math.LinearEquation;
 public static class Generator
 {
     public static Expression Simple(
-        int max = 100, 
+        int max = 100,
         bool add = true,
         bool negative = false)
     {
@@ -14,27 +14,27 @@ public static class Generator
         //  nx + a = b,
         //else 
         //  nx - a = b
-        int maxN = max * 2;
+        int maxN = max * 5 / 2;
         int x = Random.Shared.Next(1, max + 1);
 
         if (negative) x = -x;
 
-        int n = Random.Shared.Next(1, (maxN / System.Math.Abs(x)) + 1);
+        bool isXAboveThreshold = System.Math.Abs(x) > max / 10;
+        
+        int minCoefficient = isXAboveThreshold 
+            ? 1
+            : 3;
+        int maxCoefficient = isXAboveThreshold
+            ? (maxN / System.Math.Abs(x)) + 1
+            : (max / (System.Math.Abs(x) * 2)) + 1;
+
+        int n = Random.Shared.Next(minCoefficient, maxCoefficient);
         int target = n * x;
 
-        int b = negative
-            ? add 
-                ? -Random.Shared.Next(1, System.Math.Abs(target))
-                : -Random.Shared.Next(System.Math.Abs(target), maxN)
-            : Random.Shared.Next(target, maxN + 1);
-        
-        int a = negative
-            ? add
-                ? System.Math.Abs(target) + b
-                : target + System.Math.Abs(b)
-            : add
-                ? b - target
-                : target - b;
+        int a = Random.Shared.Next(1, add ? max + 1 : (System.Math.Abs(target) / 2) + 1);
+        int b = add
+            ? target + a
+            : target - a;
 
         return new EquationExpression(
             new BinaryExpression(
